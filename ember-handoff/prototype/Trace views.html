@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ember · Trace views</title>
+<link rel="stylesheet" href="styles/tokens.css" />
+<style>
+  html, body { margin: 0; height: 100%; background: #f0eee9; }
+  .ab { width: 100%; height: 100%; overflow: hidden; background: var(--paper); border-radius: 2px; }
+  .ab *::-webkit-scrollbar { height: 9px; width: 9px; }
+  .ab *::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 99px; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="data/app-data.js"></script>
+<script type="text/babel" src="lib.jsx"></script>
+<script type="text/babel" src="trace/model.jsx"></script>
+<script type="text/babel" src="trace/TraceLanes.jsx"></script>
+<script type="text/babel" src="trace/TraceWaterfall.jsx"></script>
+<script type="text/babel" src="trace/TraceFlow.jsx"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+const SESS = window.EMBERX.getSession('sess_8fa2');
+
+function Frame({ Comp }) {
+  const [sel, setSel] = useState('tc_05');
+  return <div className="ab"><Comp runs={SESS.runs} sel={sel} setSel={setSel} /></div>;
+}
+
+function App() {
+  return (
+    <DesignCanvas>
+      <DCSection id="trace" title="Tool Calls · Trace view — three layouts"
+        subtitle="Same churn session. Click any call to load the detail strip. We'll promote your pick into the tab as a List / Trace toggle.">
+        <DCArtboard id="A" label="A · Swim-lanes — agents as rows (Gantt)" width={1360} height={384}>
+          <Frame Comp={TraceLanes} />
+        </DCArtboard>
+        <DCArtboard id="B" label="B · Waterfall — one row per call, by start time" width={1360} height={680}>
+          <Frame Comp={TraceWaterfall} />
+        </DCArtboard>
+        <DCArtboard id="C" label="C · Sequence flow — agents as columns, arrows are handoffs" width={1360} height={720}>
+          <Frame Comp={TraceFlow} />
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
